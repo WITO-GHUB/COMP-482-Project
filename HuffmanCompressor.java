@@ -1,6 +1,9 @@
-import java.util.*;
+package com.huffman;
 
-import org.w3c.dom.Node;
+import java.util.*;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
 
 /** 
  *  Compression class
@@ -24,10 +27,15 @@ public class HuffmanCompressor {
     private Map<Character, String> huffmanCodes;
 
     // Compression method
-    public byte[] compress(String input) {
+    public byte[] compress(String input) throws IOException {
         this.input = input;
-        writeCharFreqMap();
-        huffmanCodes = new HashMap<>();
+        writeCharFreqMap(); // Character and frequency amount get mapped
+        huffmanCodes = new HashMap<>(); 
+
+        if (!input.isEmpty()) {
+            root = buildTree(characterFrequencies);
+            generateHuffmanCodes(root, "");
+        }
         return encodeBytes();
     }
 
