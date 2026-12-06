@@ -3,16 +3,26 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
         <title>Huffman File Compressor</title>
     </head>
 
     <body>
-        <h1>Huffman File Compressor</h1>
-        <p>Compress and decompress text files using Huffman Coding.</p>
-        <h2>Upload Your File</h2>
+        <main class="container">
+            <h1>Huffman File Compressor</h1>
+            <p>Compress and decompress text files using Huffman Coding.</p>
+            
+            <section class="upload-section">
+                <h2>Upload Your File</h2>
+                <input type="file" id="fileInput" accept=".txt">
+            </section>
 
-        <input type="file" id="fileInput" accept=".txt">
-        <p id="fileInfo"></p>
+            <div class="file-details" id="fileDetails" hidden>
+                <p id="fileName"></p>
+                <p id="fileSize"></p>
+                <p id="fileType"></p>
+            </div>
+        </main>
 
         <script src="script.js"></script>
     </body>
