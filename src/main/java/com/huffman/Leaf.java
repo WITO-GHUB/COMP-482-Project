@@ -1,3 +1,4 @@
+package com.huffman;
 
 public class Leaf extends Node{
 

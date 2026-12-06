@@ -1,3 +1,5 @@
+package com.huffman;
+
 
 public class Node implements Comparable<Node>{
 

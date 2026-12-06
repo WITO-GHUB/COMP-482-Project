@@ -1,3 +1,5 @@
+package com.huffman;
+
 import java.util.Map;
 import java.io.ByteArrayOutputStream;
 
