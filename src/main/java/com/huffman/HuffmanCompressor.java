@@ -5,8 +5,6 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.*;
 
-import org.w3c.dom.Node;
-
 /** 
  *  Compression class
  *  
