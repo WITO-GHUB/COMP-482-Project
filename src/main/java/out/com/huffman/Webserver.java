@@ -98,7 +98,7 @@ static class FileHandler implements HTTPHandler {
 
     Path file;
     try {
-        fule = webFolder.resolve(requestPath.substring(1)).normalize();
+        file = webFolder.resolve(requestPath.substring(1)).normalize();
     } catch (InvalidPathException e) {
         sendText(exchange, 404, "Not found");
         return;
