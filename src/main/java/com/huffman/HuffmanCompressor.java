@@ -1,9 +1,9 @@
 package com.huffman;
 
-import java.util.*;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.*;
 
 /** 
  *  Compression class
@@ -28,18 +28,18 @@ public class HuffmanCompressor {
 
     // Compression method
     public byte[] compress(String input) throws IOException {
+    public byte[] compress(String input) throws IOException {
         this.input = input;
-        writeCharFreqMap(); // Character and frequency amount get mapped
-        huffmanCodes = new HashMap<>(); 
+        writeCharFreqMap();
+        huffmanCodes = new HashMap<>();
 
         if (!input.isEmpty()) {
             root = buildTree(characterFrequencies);
-            generateHuffmanCodes(root, "");
+            genHuffmanCodes(root, ""); // Fills huffman codes by walking tree
         }
         return encodeBytes();
     }
 
-    // writeCharFreqMap method
     private void writeCharFreqMap() {
         characterFrequencies = new HashMap<>(); // Creates new map
         for (char character : input.toCharArray()) { // For each char, turn the string into an arry of chars, loop puts each one into variable, character
@@ -59,7 +59,33 @@ public class HuffmanCompressor {
         while (queue.size() > 1) {
             queue.add(new Node(queue.poll(), queue.poll())); // Adds, then removes 2 smallest nodes, making them children of new parent, freq = sum, adds parent back to queue
         }
-
         return queue.poll(); // Returns laste node of queue, which is the root of completed tree
+    }
+
+    private void genHuffmanCodes(Node node, String code) {
+        if (node instanceof Leaf) { // Leaf contains a char
+            huffmanCodes.put(((Leaf) node).getCharacter(), code.isEmpty() ? "0" : code); // Only 1 distinct char gives an empty code, 
+            return; // Stop here since leaves don't have children
+        }
+        genHuffmanCodes(node.getLeft(), code.concat("0")); // Going left assigns 0
+        genHuffmanCodes(node.getRight(), code.concat("1")); // Going right assigns 1
+    }
+
+    // Method writes header, adds packed bits from HuffmanEncoder
+    private byte[] encodeBytes() throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        DataOutputStream header = new DataOutputStream(out);
+    
+        header.writeInt(input.length()); // Amount of chars decompressor will need to decode
+        header.writeInt(characterFrequencies.size()); // How many distinct chars
+        for (Map.Entry<Character, Integer> entry : characterFrequencies.entrySet()) {
+            header.writeChar(entry.getKey()); // Each char and freq
+            header.writeInt(entry.getValue());
+        }
+        header.flush();
+
+        HuffmanEncoder encoder = new HuffmanEncoder(); // New one per call 
+        out.write(encoder.encode(input, huffmanCodes)); // Packed bits go right after the header
+        return out.toByteArray();
     }
 }
