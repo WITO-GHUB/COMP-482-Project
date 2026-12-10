@@ -57,7 +57,7 @@ public class HuffmanDecoder {
         // Edge case: file contained only 1 unique character (e.g., "aaaa")
         if (root instanceof Leaf) {
             Leaf singleLeaf = (Leaf) root;
-            return String.valueOf(singleLeaf.character).repeat(originalLength);
+            return String.valueOf(singleLeaf.getCharacter()).repeat(originalLength);
         }
 
         StringBuilder decoded = new StringBuilder(originalLength);
@@ -73,7 +73,7 @@ public class HuffmanDecoder {
                 current = (bit == 0) ? current.left : current.right;
 
                 if (current instanceof Leaf) {
-                    decoded.append(((Leaf) current).character);
+                    decoded.append(((Leaf) current).getCharacter());
                     current = root; // Reset to root for next symbol
                 }
             }

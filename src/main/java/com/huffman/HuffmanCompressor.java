@@ -28,7 +28,6 @@ public class HuffmanCompressor {
 
     // Compression method
     public byte[] compress(String input) throws IOException {
-    public byte[] compress(String input) throws IOException {
         this.input = input;
         writeCharFreqMap();
         huffmanCodes = new HashMap<>();
