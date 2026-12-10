@@ -31,7 +31,54 @@ public class WebServer {
     public static class PostHandler implements HttpHandler {
 
         public void handle(HttpExchange exchange) throws IOException {
-
+            try {
+                if (!exchange.getRequestMethod().equals("POST")) {
+                    sendText(exchange, 405, "Use POST to send a file.");
+                        return;
+            }
+                byte[] upload = exchange.getRequestBody().readNBytes(maxBytes + 1); // Reads raw text file
+                if (upload.length > maxBytes) {
+                    sendText(exchange, 413, "ERROR, file is too large, please submit file 10 MB or less");
+                    return;
         }
+                process(exchange, upload);
+            } catch (Exception e) {
+                e.printStackTrace();
+                try {
+                sendText(exchange, 500, "ERROR 500");
+                } catch (IOException ignored) {
+            }
+        }
+    }
+    private void process(HttpExchange exchange, byte[] upload) throws IOException;
+}
+
+static class CompressHandler extends PostHandler {
+
+    void process(HttpExchange exchange, byte[] upload) throws IOException {
+    String text;
+    try {
+        text = decodeUtf8(upload); // File's bytes read as text
+    } catch (CharacterCodingException e) {
+        sendText(exchange, 400, "Please upload a text-only file");
+        return;
+    }
+    byte[] compressed = new HuffmanCompressor().compress(text); // New object for every request
+    send(exchange, 200, "application/octet-stream", compressed);
+    }
+}
+
+// POST / Decompression
+
+static class DecompressHandler extends PostHandler {
+    void process(HttpExchange exchange, byte[] upload) throws IOException {
+        String text;
+        try {
+            text = new HuffmanDecompressor().decompress(upload) 
+        } catch (IOException e) {
+            sendText(exchange, 400);
+            return;
+        }
+        send(exchange, 200, "text/plain; charset=utf-8", text.getBytes(StandardCharsets.UTF_8));
     }
 }
