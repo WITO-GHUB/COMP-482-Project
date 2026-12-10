@@ -93,6 +93,31 @@ body {
     margin-top: 20px;
 }
 
+.file-action-buttons {
+    display: flex; 
+    justify-content:center;
+    gap: 25px;  
+    margin-top: 30px;
+    cursor: pointer;
+
+}
+
+.file-action-buttons button{
+    background-color: #7165ff;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    min-width: 130px;
+    border:none;
+    
+}
+
+.file-action-buttons button:hover {
+    background-color: #594bdd;
+}
+
 @media (max-width: 600px) {
     .container {
         margin: 20px;
@@ -145,3 +170,4 @@ body {
         gap: 5px;
     }
 }
+
