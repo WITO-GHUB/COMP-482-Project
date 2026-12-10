@@ -1,0 +1,37 @@
+package com.huffman;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net httpserver.HttpServer;
+import java.io.IOException;
+
+
+// This file is needed because we opted to not use Springboot, it connects the frontend and backend
+
+public class WebServer {
+    
+    private static final int PORT = 8080;
+    private static final int maxBytes = 10 * 1024 * 1024 // 10 MB
+
+    private static Path webFolder;  // holds index.html, script.js and style.css
+
+    public static void main (String[] arguments) throws IOException {
+        webFolder = Path.of(arguments.length > 0 ? arguments[0]: "web").toAbsolutePath().normalize();
+
+        HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), PORT), 0);
+            server.createContext("/compress", new CompressHandler());
+            server.createContext("/decompress", new DecompressHandler());
+            server.createContext("/", new FileHandler());
+            server.start();
+
+            System.out.println("Server running at http://localhost:" + PORT);
+            System.out.println("Serving page files from " + webFolder);
+    }
+
+    public static class PostHandler implements HttpHandler {
+
+        public void handle(HttpExchange exchange) throws IOException {
+
+        }
+    }
+}
