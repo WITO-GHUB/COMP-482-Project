@@ -6,7 +6,7 @@ const fileType = document.getElementById("fileType");
 const compressButton = document.getElementById("compressButton"); 
 const decompressButton = document.getElementById("decompressButton"); 
 const downloadButton = document.getElementById("downloadButton");
-const statusMessage = document.getElementByID("statusMessage");
+const statusMessage = document.getElementById("statusMessage");
 let processedFile = null;
 let downloadFileName = "";
 
@@ -29,41 +29,19 @@ fileInput.addEventListener("change", function () {
 
 compressButton.addEventListener("click", async function() {
         const file = fileInput.files[0]; 
-        if (!file) return; 
-    
-        //backend communication
-        const response = await fetch("/compress", {
-            method: "POST",
-            body: file
-        });
-    
-
-        if (!response.ok) return;
-    
-        //retrieves compressed data and stores it
-        processedFile = await response.blob();
-        downloadFileName = file.name + ".huff";
-    
-        showCompressionResults(file.size, processedFile.size);
+        if (file) {
+            sendBackend("/compress", file, file.name + ".huff");
+        }
 });
 
 decompressButton.addEventListener("click", async function() {
         const file = fileInput.files[0]; 
-        if (!file) return; 
-    
-        //backend communication
-        const response = await fetch("/decompress", {
-            method: "POST",
-            body: file
-        });
-    
-        if (!response.ok) return;
-    
-        //retreives decompressed data and stores it
-        processedFile = await response.blob();
-        downloadFileName = file.name.replace(".huff", ".txt");
-    
-        hideCompressionResults();
+        if (file) {
+            const restoredName = file.name.endsWith(".huff")
+            ? file.name.slice(0, -5) // notes.txt.huff becomes notes.txt
+            : file.name + ".txt";
+            sendBackend("/decompress", file, restoredName);
+        }
 });
 
 downloadButton.addEventListener("click", function() {
@@ -81,15 +59,21 @@ downloadButton.addEventListener("click", function() {
 // Sends uploaded file to backend
 async function sendBackend(route, file, outputName) {
     try {
-        const response = await fetch(route, {method: "POST", body: file});
-        if (!response.ok) {
-            statusMessage.textcontent = await response.text(); // Error message
+        const response = await fetch("http://localhost:8080" + route, {
+            method: "POST", body: file});
+
+        if(!response.ok) {
+            statusMessage.textContent = await response.text();
             return;
         }
-
         const blob = await response.blob(); //Binary large object aka blob
-        downloadBlob(blob, outputName);
-        statusMessage.textContent = file.size + " bytes \u2192 " + blob.size + " bytes (" + outputName + ")";
+        processedFile = blob;
+        downloadFileName = outputName;
+        statusMessage.textContent = file.size + " bytes -> " + blob.size + " bytes (" + outputName + ")";
+
+        if (route === "/compress") {
+            showCompressionResults(file.size, blob.size);
+        }
     } catch (error) {
         statusMessage.textContent = "Server error"
     }
@@ -99,7 +83,7 @@ function downloadBlob(blob, fileName){
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = filename;
+    link.download = fileName;
     link.click();
     URL.revokeObjectURL(url);
 }

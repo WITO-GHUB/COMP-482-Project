@@ -112,8 +112,9 @@ static class FileHandler implements HttpHandler {
 // What kind of file is uploaded
 private static String contentType(String fileName) {
     if (fileName.endsWith(".html")) return "text/html; charset=utf-8";
+    if (fileName.endsWith(".css")) return "text/css; charset=utf-8";
     if (fileName.endsWith(".js")) return "text/javascript; charset=utf-8";
-    if (fileName.endsWith(".txt")) return "text/plainl charset=utf-8";
+    if (fileName.endsWith(".txt")) return "text/plain; charset=utf-8";
     return "application/octet-stream";
 }
 

@@ -13,9 +13,9 @@ import java.nio.file.Path;
 public class Main {
     public static void main(String[] arguments) throws IOException {
         if(arguments[0].endsWith(".huff")) {
-        byte[] compressed = HuffmanCompressor.compress(original); // Will call compress method within HuffmanCompressor class (NOT YET BUILT) to compress byte[] original
-        String recreation = new HuffmanDecompressor().decompress(compressed); // Recreates the original text
-        Files.write(Path.of(arguments[1]), compressed); // Writes compressed bytes into new file 
+        byte[] compressed = Files.readAllBytes(Path.of(arguments[0])); // Will call compress method within HuffmanCompressor class (NOT YET BUILT) to compress byte[] original
+        byte[] restored = HuffmanDecoder.decompress(compressed); // Recreates the original text
+        Files.write(Path.of(arguments[1]), restored); // Writes compressed bytes into new file 
     } else {
         String original = Files.readString(Path.of(arguments[0])); // Reads file as text
         byte[] compressed = new HuffmanCompressor().compress(original); // Compresses text into bytes
